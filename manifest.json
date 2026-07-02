@@ -1,0 +1,18 @@
+{
+    "name": "FlexGym",
+    "short_name": "FlexGym",
+    "description": "App de rutinas de gimnasio personalizable. Crea tu rutina semanal y registra tu progreso.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#0d1117",
+    "theme_color": "#00ffff",
+    "orientation": "portrait",
+    "lang": "es",
+    "icons": [
+        {
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1117'/><text x='50' y='62' text-anchor='middle' font-size='42' font-family='Arial' font-weight='bold' fill='%2300ffff'>FG</text></svg>",
+            "sizes": "any",
+            "type": "image/svg+xml"
+        }
+    ]
+}

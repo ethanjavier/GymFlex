@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO: Primary Meta Tags -->
+    <title>FlexGym - App de Rutinas de Gym Personalizable | Entrena a tu Manera</title>
+    <meta name="description" content="FlexGym es tu aplicación gratuita de gimnasio para crear rutinas personalizadas día a día. Registra ejercicios, series, repeticiones y peso. Disponible desde cualquier dispositivo.">
+    <meta name="keywords" content="flexgym, flex gym, app de gym, rutinas de gimnasio, app de ejercicios, entrenamiento personalizado, rutina semanal gym, tracker de ejercicios, gym app gratis">
+    <meta name="author" content="FlexGym App">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://flexgym-app.vercel.app/">
+
+    <!-- SEO: Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://flexgym-app.vercel.app/">
+    <meta property="og:title" content="FlexGym - App de Rutinas de Gym Personalizable">
+    <meta property="og:description" content="Crea y personaliza tus rutinas de gimnasio día a día. Registra ejercicios, series, repeticiones y peso. Gratis y sin descargar.">
+    <meta property="og:site_name" content="FlexGym">
+
+    <!-- SEO: Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FlexGym - App de Rutinas de Gym Personalizable">
+    <meta name="twitter:description" content="Tu app gratuita de gimnasio para crear rutinas personalizadas día a día. Disponible desde cualquier dispositivo.">
+
+    <!-- PWA / Mobile -->
+    <meta name="theme-color" content="#0d1117">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FlexGym">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Structured Data: JSON-LD for Google Rich Results -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "FlexGym",
+        "alternateName": "Flex Gym App",
+        "url": "https://flexgym-app.vercel.app/",
+        "description": "Aplicación web gratuita para crear y personalizar rutinas de gimnasio día a día. Registra ejercicios, series, repeticiones y peso desde cualquier dispositivo.",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Any",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "inLanguage": "es"
+    }
+    </script>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- Header Bar -->
+        <header class="header-bar">
+            <div class="user-info-header">
+                <div class="avatar-circle">E</div>
+                <div class="user-greeting-container">
+                    <h2 class="user-greeting">Buenos días, Ethan</h2>
+                    <p class="user-subtitle">Listo para superar tu mejor versión hoy</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="btn-saved-programs" class="btn btn-icon-only" title="Mis Rutinas Guardadas">
+                    <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </button>
+                <button id="btn-global-export" class="btn btn-icon-only" title="Copia de Seguridad">
+                    <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- View 1: Dashboard -->
+        <main id="view-dashboard" class="app-view active-view">
+            <!-- Hero Card: Entrenamiento de Hoy -->
+            <section id="hero-workout-card" class="glass-panel hero-card">
+                <div class="hero-card-badge">ENTRENAMIENTO RECOMENDADO</div>
+                <h2 id="hero-workout-name" class="hero-workout-name">Cargando...</h2>
+                <div class="hero-workout-meta">
+                    <span id="hero-workout-exercises">0 Ejercicios</span>
+                    <span class="meta-dot">•</span>
+                    <span id="hero-workout-duration">0 min</span>
+                </div>
+                <button id="btn-hero-start" class="btn btn-primary btn-hero-glow">
+                    COMENZAR ENTRENAMIENTO
+                    <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </button>
+            </section>
+
+            <!-- Active Workout Prompt (If workout is running) -->
+            <section id="dashboard-active-workout" class="glass-panel workout-status-bar" style="display: none;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="active-pulse-indicator"></div>
+                    <div>
+                        <h3 class="active-workout-title-text">Entrenamiento en Curso</h3>
+                        <p id="dashboard-active-name" style="font-size: 12px; color: var(--text-secondary);">Cargando...</p>
+                    </div>
+                </div>
+                <button id="btn-resume-workout" class="btn btn-primary" style="padding: 8px 16px; font-size: 13px;">Reanudar</button>
+            </section>
+
+            <!-- Quick Stats Grid -->
+            <section class="stats-grid">
+                <div class="glass-panel stat-box">
+                    <div class="stat-icon text-cyan">🥇</div>
+                    <div class="stat-info">
+                        <div id="stat-workouts" class="stat-box-value">0</div>
+                        <div class="stat-box-label">Entrenamientos</div>
+                    </div>
+                </div>
+                <div class="glass-panel stat-box">
+                    <div class="stat-icon text-orange">🔥</div>
+                    <div class="stat-info">
+                        <div id="stat-streak" class="stat-box-value">0d</div>
+                        <div class="stat-box-label">Racha Activa</div>
+                    </div>
+                </div>
+                <div class="glass-panel stat-box">
+                    <div class="stat-icon text-lime">⚡</div>
+                    <div class="stat-info">
+                        <div id="stat-time" class="stat-box-value">0h</div>
+                        <div class="stat-box-label">Horas Total</div>
+                    </div>
+                </div>
+                <div class="glass-panel stat-box">
+                    <div class="stat-icon text-rose">🏆</div>
+                    <div class="stat-info">
+                        <div id="stat-level" class="stat-box-value">Nivel 1</div>
+                        <div class="stat-box-label">Nivel Fitness</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Nivel Fitness XP Progress Bar -->
+            <section class="glass-panel xp-container">
+                <div class="xp-header">
+                    <span class="xp-level-text">Nivel Fitness</span>
+                    <span id="xp-numerical-ratio" class="xp-ratio-text">750 / 1000 XP</span>
+                </div>
+                <div class="xp-bar-outer">
+                    <div id="xp-bar-inner" class="xp-bar-inner" style="width: 75%;"></div>
+                </div>
+            </section>
+
+            <!-- Achievements / Badges Section -->
+            <section class="glass-panel achievements-section">
+                <h3 class="section-title-premium">Logros y Medallas</h3>
+                <div class="badges-grid">
+                    <div class="badge-item locked" id="badge-first">
+                        <div class="badge-icon-wrapper">🥇</div>
+                        <span class="badge-name">Primer Entreno</span>
+                    </div>
+                    <div class="badge-item locked" id="badge-7days">
+                        <div class="badge-icon-wrapper">🔥</div>
+                        <span class="badge-name">Racha 7 Días</span>
+                    </div>
+                    <div class="badge-item locked" id="badge-30days">
+                        <div class="badge-icon-wrapper">⚡</div>
+                        <span class="badge-name">Racha 30 Días</span>
+                    </div>
+                    <div class="badge-item locked" id="badge-50workouts">
+                        <div class="badge-icon-wrapper">🏆</div>
+                        <span class="badge-name">50 Rutinas</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Daily Missions Section -->
+            <section class="glass-panel missions-section">
+                <h3 class="section-title-premium">Misiones del Día</h3>
+                <div class="missions-list">
+                    <div class="mission-item" id="mission-workout">
+                        <div class="mission-check"></div>
+                        <div class="mission-details">
+                            <span class="mission-title">Completa 1 entrenamiento</span>
+                            <span class="mission-reward">+250 XP</span>
+                        </div>
+                    </div>
+                    <div class="mission-item" id="mission-time">
+                        <div class="mission-check"></div>
+                        <div class="mission-details">
+                            <span class="mission-title">Entrena por lo menos 20 min</span>
+                            <span class="mission-reward">+150 XP</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Motivation Section -->
+            <section class="glass-panel motivation-banner">
+                <span class="quote-mark">“</span>
+                <p id="motivation-text" class="motivation-text">"La disciplina vence la motivación."</p>
+            </section>
+
+            <!-- Active Program Badge -->
+            <div id="active-program-badge" class="glass-panel" style="display: none; padding: 10px 16px; margin-bottom: 16px; border-left: 3px solid var(--accent-lime); display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; fill: none; stroke: var(--accent-lime); stroke-width: 2.5;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">Rutina activa: <span id="active-program-name-text" style="color: var(--accent-lime);"></span></span>
+                </div>
+            </div>
+
+            <!-- Weekly Routines List -->
+            <section style="margin-top: 4px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 class="section-title-premium">Días de la Semana</h2>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="btn-new-program" class="btn btn-secondary" style="padding: 6px 12px; font-size: 11px;" title="Guardar rutina actual y empezar una nueva">
+                            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            Nueva Rutina
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="dashboard-routine-list" class="routine-list">
+                    <!-- Routines will be dynamically loaded here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- View 2: Routines Management -->
+        <section id="view-routines" class="app-view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Gestionar Días</h2>
+                <button id="btn-manage-add-routine" class="btn btn-primary">+ Agregar Rutina</button>
+            </div>
+            
+            <div id="manage-routine-list" class="routine-list">
+                <!-- Routines will be dynamically loaded here -->
+            </div>
+        </section>
+
+        <!-- View 3: Routine Creator/Editor -->
+        <section id="view-routine-editor" class="app-view">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                <button id="btn-editor-back" class="btn btn-icon-only">
+                    <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <h2 id="editor-view-title">Editar Día</h2>
+            </div>
+
+            <form id="routine-form" onsubmit="event.preventDefault();">
+                <input type="hidden" id="edit-routine-id">
+                
+                <div class="form-group">
+                    <label class="form-label" for="routine-name">Nombre del Día</label>
+                    <input type="text" id="routine-name" class="form-input" placeholder="Ej: Lunes" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="routine-type">Enfoque / Grupo Muscular</label>
+                    <input type="text" id="routine-type" class="form-input" placeholder="Ej: Pecho & Tríceps" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="routine-duration">Duración Estimada (min)</label>
+                    <input type="number" id="routine-duration" class="form-input" min="5" max="180" value="45" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="routine-difficulty">Dificultad (1-5)</label>
+                    <select id="routine-difficulty" class="form-select">
+                        <option value="1">●○○○○ (Muy Fácil)</option>
+                        <option value="2">●●○○○ (Fácil)</option>
+                        <option value="3" selected>●●●○○ (Intermedio)</option>
+                        <option value="4">●●●●○ (Difícil)</option>
+                        <option value="5">●●●●● (Intenso)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="routine-accent">Color de Acento</label>
+                    <select id="routine-accent" class="form-select">
+                        <option value="cyan">Cian Eléctrico</option>
+                        <option value="lime">Verde Neón</option>
+                        <option value="orange">Naranja Energético</option>
+                        <option value="rose">Rosa Fuerte</option>
+                    </select>
+                </div>
+
+                <!-- Exercises Panel with Drag & Drop and Library -->
+                <div class="exercises-editor-panel" style="margin-top: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3>Ejercicios de la Rutina</h3>
+                        <button type="button" id="btn-add-exercise" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;">+ Agregar Vacío</button>
+                    </div>
+
+                    <!-- Library Quick Add (Inline drawer) -->
+                    <div class="library-panel glass-panel" style="margin-bottom: 16px; padding: 12px;">
+                        <h4 style="font-size: 13px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em;">Biblioteca Rápida</h4>
+                        <div class="library-filters-container">
+                            <input type="text" id="lib-search" class="form-input" style="padding: 6px 12px; font-size: 12px; margin-bottom: 8px;" placeholder="Buscar ejercicio de biblioteca...">
+                            <div class="library-tags" id="lib-tags">
+                                <span class="lib-tag active" data-cat="all">Todos</span>
+                                <span class="lib-tag" data-cat="pecho">Pecho</span>
+                                <span class="lib-tag" data-cat="espalda">Espalda</span>
+                                <span class="lib-tag" data-cat="piernas">Piernas</span>
+                                <span class="lib-tag" data-cat="hombros">Hombros</span>
+                                <span class="lib-tag" data-cat="brazos">Brazos</span>
+                                <span class="lib-tag" data-cat="core">Core</span>
+                            </div>
+                        </div>
+                        <div id="lib-results" class="library-results-grid">
+                            <!-- Filled dynamically by routines.js -->
+                        </div>
+                    </div>
+
+                    <!-- Exercises Drag & Drop Container -->
+                    <div id="editor-exercises-container" class="drag-drop-container">
+                        <!-- Dynamic exercises elements will be injected here -->
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 30px;">
+                    <div style="display: flex; gap: 12px; width: 100%;">
+                        <button type="submit" id="btn-save-routine" class="btn btn-success" style="flex: 1.2;">Guardar Día</button>
+                        <button type="button" id="btn-cancel-routine" class="btn btn-secondary" style="flex: 1;">Cancelar</button>
+                    </div>
+                    <button type="button" id="btn-save-and-create-new-routine" class="btn btn-primary" style="width: 100%; text-transform: uppercase;">Guardar y Crear Otra</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- View 4: Active Workout Track -->
+        <section id="view-workout" class="app-view">
+            <!-- Active Session Header -->
+            <div class="glass-panel active-workout-header" style="margin-bottom: 20px; padding: 16px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--accent-cyan);">
+                <div>
+                    <h2 id="active-workout-title" style="font-size: 20px; font-weight: 800; color: #fff;">Entrenando</h2>
+                    <span id="active-workout-subtitle" style="font-size: 12px; color: var(--text-secondary);">Sesión Activa</span>
+                </div>
+                <div id="active-workout-timer" class="workout-timer">00:00</div>
+            </div>
+
+            <!-- Workout Progress Bar -->
+            <div class="glass-panel" style="margin-bottom: 20px; padding: 12px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-secondary);">
+                    <span>PROGRESO DE SERIES</span>
+                    <span id="workout-sets-progress-text">0/0 series</span>
+                </div>
+                <div class="xp-bar-outer" style="height: 6px;">
+                    <div id="workout-sets-progress-bar" class="xp-bar-inner" style="width: 0%; background: var(--accent-lime);"></div>
+                </div>
+            </div>
+
+            <!-- Exercises list of the active routine -->
+            <div id="active-workout-exercises">
+                <!-- Dynamically filled with exercises during tracking -->
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 30px;">
+                <button id="btn-finish-workout" class="btn btn-success" style="flex: 1.5;">Finalizar Entrenamiento</button>
+                <button id="btn-cancel-workout" class="btn btn-danger" style="flex: 1;">Descartar</button>
+            </div>
+        </section>
+
+        <!-- View 6: AI Routine Generator -->
+        <main id="view-ai-generator" class="app-view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Generador de Rutinas IA</h2>
+            </div>
+
+            <!-- Form Container -->
+            <section id="ai-form-container" class="glass-panel" style="padding: 20px; margin-bottom: 20px;">
+                <h3 class="section-title-premium" style="border-left-color: var(--accent-cyan); margin-bottom: 16px;">Configura tu Perfil</h3>
+                
+                <form id="ai-generator-form" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label" for="ai-user-name">Nombre de la Persona</label>
+                        <input type="text" id="ai-user-name" class="form-input" placeholder="Ej: Ethan" value="Ethan" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label class="form-label" for="ai-user-age">Edad</label>
+                            <input type="number" id="ai-user-age" class="form-input" min="12" max="100" value="25" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ai-user-gender">Género</label>
+                            <select id="ai-user-gender" class="form-select">
+                                <option value="masculino" selected>Masculino</option>
+                                <option value="femenino">Femenino</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ai-goal">Objetivo Principal</label>
+                        <select id="ai-goal" class="form-select">
+                            <option value="hypertrophy" selected>Hipertrofia (Ganar Masa Muscular)</option>
+                            <option value="strength">Fuerza (Aumentar Fuerza Máxima)</option>
+                            <option value="fat_loss">Pérdida de Grasa / Definición</option>
+                            <option value="endurance">Resistencia y Salud Cardiovascular</option>
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 12px;">
+                        <div class="form-group">
+                            <label class="form-label" for="ai-experience">Nivel de Experiencia</label>
+                            <select id="ai-experience" class="form-select">
+                                <option value="beginner">Principiante (&lt; 6 meses)</option>
+                                <option value="intermediate" selected>Intermedio (6 meses - 2 años)</option>
+                                <option value="advanced">Avanzado (&gt; 2 años)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ai-days">Días / Semanal</label>
+                            <select id="ai-days" class="form-select">
+                                <option value="2">2 días</option>
+                                <option value="3">3 días</option>
+                                <option value="4" selected>4 días</option>
+                                <option value="5">5 días</option>
+                                <option value="6">6 días</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ai-equipment">Equipamiento Disponible</label>
+                        <select id="ai-equipment" class="form-select">
+                            <option value="full_gym" selected>Gimnasio Completo (Máquinas/Pesas)</option>
+                            <option value="dumbbells_bench">Solo Mancuernas y Banco</option>
+                            <option value="bodyweight">Peso Corporal / Calistenia</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ai-injuries">Limitación Física / Lesión</label>
+                        <select id="ai-injuries" class="form-select">
+                            <option value="none" selected>Ninguna</option>
+                            <option value="knee">Rodilla (Evitar alto impacto/squat pesado)</option>
+                            <option value="lower_back">Lumbar (Evitar cargas axiales pesadas)</option>
+                            <option value="shoulder">Hombro (Evitar presses forzados)</option>
+                        </select>
+                    </div>
+
+                    <!-- Gemini API Toggle/Input -->
+                    <div style="margin-top: 16px; border-top: 1px dashed var(--border-color); padding-top: 16px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                            <label class="form-label" style="font-size: 11px;" for="toggle-gemini-key">¿Usar IA Real (Gemini)?</label>
+                            <input type="checkbox" id="toggle-gemini-key" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--accent-cyan);">
+                        </div>
+                        <div id="gemini-key-container" style="display: none;">
+                            <input type="password" id="gemini-api-key" class="form-input" style="padding: 8px 12px; font-size: 12px;" placeholder="Introduce tu Gemini API Key...">
+                            <span style="font-size: 10px; color: var(--text-muted); margin-top: 4px; display: block;">Se guarda localmente en tu navegador. Puedes conseguir una en Google AI Studio.</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-generate-ai" class="btn btn-primary" style="width: 100%; margin-top: 20px;">
+                        GENERAR RUTINA OPTIMIZADA
+                        <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5;"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Loading View -->
+            <section id="ai-loading-container" class="glass-panel" style="display: none; padding: 40px 20px; text-align: center; margin-bottom: 20px;">
+                <div class="ai-loader-pulse"></div>
+                <h3 id="ai-loading-title" style="margin-top: 20px; color: var(--accent-cyan);">Analizando perfil biológico...</h3>
+                <p id="ai-loading-desc" style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">Calculando distribución de volumen semanal y ventanas de recuperación muscular...</p>
+                <div class="xp-bar-outer" style="height: 6px; margin-top: 24px; max-width: 300px; margin-left: auto; margin-right: auto;">
+                    <div id="ai-loading-progress-bar" class="xp-bar-inner" style="width: 0%;"></div>
+                </div>
+            </section>
+
+            <!-- Result View -->
+            <section id="ai-result-container" class="glass-panel" style="display: none; padding: 20px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">
+                    <div>
+                        <div class="hero-card-badge" style="background: rgba(163, 255, 18, 0.1); color: var(--accent-lime);">RUTINA IA OPTIMIZADA</div>
+                        <h3 id="ai-result-title" style="font-size: 20px; color: #fff;">Rutina de Ethan</h3>
+                        <p id="ai-result-subtitle" style="font-size: 12px; color: var(--text-secondary);">Split de 4 días diseñado para Hipertrofia</p>
+                    </div>
+                </div>
+
+                <!-- Muscle Group Ratios / Analysis -->
+                <div id="ai-analysis-box" class="glass-panel" style="background: rgba(10, 15, 30, 0.4); padding: 12px 16px; margin-bottom: 16px; border-left: 3px solid var(--accent-cyan); font-size: 12px; line-height: 1.5;">
+                    <!-- Filled dynamically -->
+                </div>
+
+                <!-- Generated Routine Tab Headers -->
+                <div id="ai-days-tabs" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px;">
+                    <!-- Filled dynamically -->
+                </div>
+
+                <!-- Generated Routine Exercises Area -->
+                <div id="ai-day-exercises-container" class="drag-drop-container" style="margin-bottom: 24px;">
+                    <!-- Filled dynamically -->
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button id="btn-ai-apply" class="btn btn-success" style="width: 100%;">
+                        ACTIVAR RUTINA ACTUAL (REEMPLAZAR DÍAS)
+                    </button>
+                    <button id="btn-ai-save" class="btn btn-secondary" style="width: 100%;">
+                        GUARDAR EN MIS RUTINAS (SIN REEMPLAZAR)
+                    </button>
+                    <button id="btn-ai-restart" class="btn btn-danger" style="width: 100%; background: transparent; border: 1px solid var(--border-color); box-shadow: none;">
+                        CREAR OTRA RUTINA
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- View 5: Progress & History Dashboard -->
+        <main id="view-history" class="app-view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Progreso & Historial</h2>
+                <button id="btn-clear-history" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px; display: none;">Limpiar</button>
+            </div>
+
+            <!-- Advanced Metrics Dashboard -->
+            <section class="metrics-grid">
+                <div class="glass-panel metric-card">
+                    <div class="metric-label">Peso Levantado</div>
+                    <div id="metric-total-weight" class="metric-value">0 kg</div>
+                </div>
+                <div class="glass-panel metric-card">
+                    <div class="metric-label">Mejor Racha</div>
+                    <div id="metric-max-streak" class="metric-value">0d</div>
+                </div>
+                <div class="glass-panel metric-card">
+                    <div class="metric-label">Promedio Semanal</div>
+                    <div id="metric-weekly-avg" class="metric-value">0/wk</div>
+                </div>
+            </section>
+
+            <!-- Weekly Activity Graph -->
+            <section class="glass-panel progress-graph-section" style="margin-bottom: 20px; padding: 16px;">
+                <h3 class="section-title-premium">Actividad Semanal</h3>
+                <div class="weekly-graph-container">
+                    <div class="bar-col"><div class="bar-value" id="bar-mon" style="height: 0%;"></div><span class="bar-day">L</span></div>
+                    <div class="bar-col"><div class="bar-value" id="bar-tue" style="height: 0%;"></div><span class="bar-day">M</span></div>
+                    <div class="bar-col"><div class="bar-value" id="bar-wed" style="height: 0%;"></div><span class="bar-day">X</span></div>
+                    <div class="bar-col"><div class="bar-value" id="bar-thu" style="height: 0%;"></div><span class="bar-day">J</span></div>
+                    <div class="bar-col"><div class="bar-value" id="bar-fri" style="height: 0%;"></div><span class="bar-day">V</span></div>
+                    <div class="bar-col"><div class="bar-value" id="bar-sat" style="height: 0%;"></div><span class="bar-day">S</span></div>
+                    <div class="bar-col"><div class="bar-value" id="bar-sun" style="height: 0%;"></div><span class="bar-day">D</span></div>
+                </div>
+            </section>
+
+            <!-- Fitness Calendar Grid -->
+            <section class="glass-panel calendar-section" style="margin-bottom: 20px; padding: 16px;">
+                <h3 class="section-title-premium" id="calendar-month-title">Calendario Fitness</h3>
+                <div class="calendar-days-header">
+                    <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                </div>
+                <div id="calendar-days-grid" class="calendar-days-grid">
+                    <!-- Dynamic calendar days will be injected here -->
+                </div>
+            </section>
+
+            <!-- Timeline of past workouts -->
+            <section>
+                <h3 class="section-title-premium" style="margin-bottom: 12px;">Timeline de Actividad</h3>
+                <div id="history-list" class="timeline-container">
+                    <!-- Logs will be loaded here in timeline format -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation Menu -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-view="dashboard">
+                <svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Inicio
+            </button>
+            <button class="nav-item" data-view="routines">
+                <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Días
+            </button>
+            <button class="nav-item" data-view="history">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Historial
+            </button>
+            <button class="nav-item" data-view="ai-generator">
+                <svg viewBox="0 0 24 24" style="fill: none; stroke: currentColor; stroke-width: 2.5;"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
+                Rutina IA
+            </button>
+        </nav>
+
+        <!-- Rest Timer Floating Widget -->
+        <div id="rest-timer-widget" class="rest-timer-widget">
+            <div class="rest-timer-label">Descanso</div>
+            <div id="rest-timer-count" class="rest-timer-count">00</div>
+            <div class="rest-timer-controls">
+                <button id="btn-rest-sub15" class="btn btn-secondary rest-timer-btn">-15s</button>
+                <button id="btn-rest-add15" class="btn btn-secondary rest-timer-btn">+15s</button>
+                <button id="btn-rest-skip" class="btn btn-success rest-timer-btn">Saltar</button>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container"></div>
+
+    </div>
+
+    <!-- Modals -->
+    <!-- Saved Programs Modal -->
+    <div id="programs-modal" class="app-view" style="display:none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(5,8,22,0.85); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+        <div class="glass-panel" style="width: 100%; max-width: 450px; padding: 24px; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--border-color); max-height: 80vh;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 18px; font-weight: 700;">Mis Rutinas Guardadas</h3>
+                <button id="btn-programs-close" class="btn btn-icon-only" style="padding: 4px;">
+                    <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; stroke: var(--text-muted); fill: none; stroke-width: 2.5;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                Aquí puedes ver y cargar tus rutinas anteriores. Tu historial y estadísticas se mantienen al cambiar de rutina.
+            </p>
+
+            <div id="programs-list-container" style="display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 50vh; padding-right: 4px;">
+                <!-- Dynamically filled with saved programs -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Backup Modal (Export/Import) -->
+    <div id="backup-modal" class="app-view" style="display:none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(5,8,22,0.85); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+        <div class="glass-panel" style="width: 100%; max-width: 450px; padding: 24px; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--border-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 18px; font-weight: 700;">Copia de Seguridad</h3>
+                <button id="btn-backup-close" class="btn btn-icon-only" style="padding: 4px;">
+                    <svg viewBox="0 0 24 24" style="width: 24px; height: 24px; stroke: var(--text-muted); fill: none; stroke-width: 2.5;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                Tus rutinas e historial se guardan localmente en el navegador. Si borras los datos de navegación, los perderás. Exporta tus datos para guardarlos de forma segura.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                <button id="btn-export-data" class="btn btn-primary" style="width: 100%;">Exportar Datos (.json)</button>
+                
+                <div style="border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 4px;">
+                    <label class="form-label" style="margin-bottom: 8px; display: block;">Importar Datos</label>
+                    <input type="file" id="import-file-input" style="display: none;" accept=".json">
+                    <button id="btn-import-trigger" class="btn btn-secondary" style="width: 100%;">Seleccionar Archivo JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Modal -->
+    <div id="levelup-modal" class="levelup-modal-container" style="display: none;">
+        <div class="levelup-modal-content glass-panel">
+            <div class="levelup-confetti">✨ 🎉 ✨</div>
+            <h2 class="levelup-title">¡SUBISTE DE NIVEL!</h2>
+            <div class="levelup-badge">
+                <span id="levelup-value">1</span>
+            </div>
+            <p class="levelup-text">¡Sigue entrenando duro, Ethan! Tu nivel fitness ha aumentado.</p>
+            <button id="btn-levelup-close" class="btn btn-primary" style="width: 100%;">ENTENDIDO</button>
+        </div>
+    </div>
+
+    <!-- Active Workout Transition Confirmation Modal -->
+    <div id="workout-transition-modal" class="levelup-modal-container" style="display: none;">
+        <div class="levelup-modal-content glass-panel" style="border-color: var(--accent-cyan); box-shadow: 0 15px 45px var(--accent-cyan-glow);">
+            <div class="levelup-confetti">⚡ 🏃‍♂️ ⚡</div>
+            <h2 class="levelup-title" style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-lime)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Rutina en Curso</h2>
+            <p id="workout-transition-text" class="levelup-text" style="margin-bottom: 10px;">
+                Ya tienes un entrenamiento activo. ¿Qué deseas hacer con el entrenamiento actual antes de empezar el nuevo?
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
+                <button id="btn-transition-save" class="btn btn-success" style="width: 100%; text-transform: uppercase;">Guardar y Empezar Nueva</button>
+                <button id="btn-transition-discard" class="btn btn-danger" style="width: 100%; text-transform: uppercase;">Descartar y Empezar Nueva</button>
+                <button id="btn-transition-cancel" class="btn btn-secondary" style="width: 100%; text-transform: uppercase;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Web Modules Application Scripts -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
